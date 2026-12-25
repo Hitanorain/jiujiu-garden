@@ -1,0 +1,22 @@
+{
+  "name": "九九乘法花园 · 9×9 乘法口诀互动学习",
+  "short_name": "九九花园",
+  "description": "看得见、听得懂、记得牢的 9×9 乘法口诀互动学习工具",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdf8ef",
+  "theme_color": "#fdf8ef",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

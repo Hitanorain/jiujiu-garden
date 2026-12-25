@@ -1,0 +1,4 @@
+tools/_tts_batches/
+__pycache__/
+*.tmp.mp3
+.DS_Store

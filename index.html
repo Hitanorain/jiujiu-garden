@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="九九花园" />
+  <meta name="theme-color" content="#fdf8ef" />
+  <title>九九乘法花园 · 9×9 乘法口诀互动学习</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部导航栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <rect x="2" y="2" width="36" height="36" rx="11" fill="#E86A50"/>
+            <rect x="7" y="7" width="7" height="7" rx="2.2" fill="#FFF7EC"/>
+            <rect x="16.5" y="7" width="7" height="7" rx="2.2" fill="#FFE0A3"/>
+            <rect x="26" y="7" width="7" height="7" rx="2.2" fill="#FFF7EC"/>
+            <rect x="7" y="16.5" width="7" height="7" rx="2.2" fill="#FFE0A3"/>
+            <rect x="16.5" y="16.5" width="7" height="7" rx="2.2" fill="#FFF7EC"/>
+            <rect x="26" y="16.5" width="7" height="7" rx="2.2" fill="#FFE0A3"/>
+            <rect x="7" y="26" width="7" height="7" rx="2.2" fill="#FFF7EC"/>
+            <rect x="16.5" y="26" width="7" height="7" rx="2.2" fill="#FFE0A3"/>
+            <rect x="26" y="26" width="7" height="7" rx="2.2" fill="#FFF7EC"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>九九乘法花园</h1>
+          <p>9×9 乘法口诀 · 看得见、听得懂、记得牢</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="学习模式切换">
+        <button class="nav-tab active" data-tab="explore" role="tab" aria-selected="true">
+          <span class="tab-icon">📖</span><span>口诀表</span>
+        </button>
+        <button class="nav-tab" data-tab="practice" role="tab" aria-selected="false">
+          <span class="tab-icon">🎯</span><span>闯关练习</span>
+        </button>
+        <button class="nav-tab" data-tab="sprint" role="tab" aria-selected="false">
+          <span class="tab-icon">⚡</span><span>极速挑战</span>
+        </button>
+        <button class="nav-tab" data-tab="progress" role="tab" aria-selected="false">
+          <span class="tab-icon">🏆</span><span>成长星图</span>
+        </button>
+      </nav>
+
+      <div class="top-controls">
+        <button class="pill-stat" id="headerMasteryBtn" title="查看成长星图">
+          <span class="star-dot">★</span>
+          <span id="headerMasteryText">0 / 45</span>
+        </button>
+        <button class="icon-toggle active" id="voiceToggleBtn" title="开启/关闭语音朗读" aria-label="语音朗读开关">
+          <span id="voiceToggleIcon">🔊</span>
+          <span class="toggle-label">语音</span>
+        </button>
+        <button class="icon-toggle active" id="sfxToggleBtn" title="开启/关闭木琴音效" aria-label="音效开关">
+          <span id="sfxToggleIcon">🎵</span>
+          <span class="toggle-label">音效</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-stage">
+      <!-- ==================== 1. 口诀表探索 & 可视化实验室 ==================== -->
+      <section class="view-panel active" id="view-explore" role="tabpanel">
+        <div class="explore-layout">
+          <!-- 左：互动口诀表 -->
+          <div class="card table-card">
+            <div class="table-toolbar">
+              <div class="segmented" role="group" aria-label="表格样式">
+                <button class="seg-btn active" id="modeTriangleBtn">阶梯口诀表 (45句)</button>
+                <button class="seg-btn" id="modeFullBtn">完整 9×9 矩阵</button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button class="chip-toggle" id="hideAnswersBtn" title="遮住结果，自己背诵自测">
+                  👀 遮住得数
+                </button>
+                <button class="chip-toggle" id="heatmapBtn" title="在表格上显示已掌握/待巩固状态">
+                  🌟 掌握热力图
+                </button>
+              </div>
+            </div>
+
+            <!-- 按段筛选 + 领读控制栏 -->
+            <div class="row-filter-bar">
+              <div class="row-chips" id="rowFilterChips" aria-label="按段筛选"></div>
+              <div class="chant-player">
+                <button class="btn-primary btn-sm" id="autoReciteBtn">
+                  ▶ 按顺序领读
+                </button>
+                <button class="btn-ghost btn-sm" id="speedBtn" title="切换领读语速">
+                  语速：中
+                </button>
+              </div>
+            </div>
+
+            <!-- 动态表格容器 -->
+            <div class="table-scroll">
+              <div id="multiplicationTable" class="mult-table-container"></div>
+            </div>
+
+            <div class="table-legend" id="tableLegend">
+              <span>💡 点击任意口诀格即可听朗读并查看积木点阵图</span>
+              <span class="legend-heat" id="heatLegend" hidden>
+                <i class="dot dot-mastered"></i>已掌握
+                <i class="dot dot-learning"></i>学习中
+                <i class="dot dot-weak"></i>需巩固
+              </span>
+            </div>
+          </div>
+
+          <!-- 竖屏平板/手机抽屉遮罩 -->
+          <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+          <!-- 右：活学活用可视化实验室（横屏固定右侧，竖屏化身为底部弹出抽屉） -->
+          <aside class="card inspector-card" id="inspectorCard" aria-label="活学活用可视化实验室">
+            <div class="sheet-bar">
+              <div class="sheet-handle" aria-hidden="true"></div>
+              <button class="btn-ghost btn-sm sheet-close-btn" id="sheetCloseBtn" aria-label="收起口诀讲解">✕ 收起</button>
+            </div>
+            <div class="inspector-hero" id="inspectorHero">
+              <div class="inspector-badges">
+                <span class="family-pill" id="inspFamilyPill">7的口诀</span>
+                <span class="mastery-pill" id="inspMasteryPill">尚未练习</span>
+              </div>
+              <div class="inspector-chant" id="inspChant">三七二十一</div>
+              <div class="inspector-equation">
+                <span id="inspEqMain">3 × 7 = 21</span>
+                <span class="eq-twin" id="inspEqTwin">交换律：7 × 3 = 21</span>
+              </div>
+              <div class="inspector-voice-row">
+                <button class="btn-primary" id="inspSpeakBtn">🔊 听绘本姐姐读</button>
+                <button class="btn-secondary" id="inspFlipBtn" title="旋转点阵验证乘法交换律">🔄 交换乘数</button>
+                <button class="btn-secondary" id="inspSkipBtn" title="逐行点亮跳数演示">▶ 逐行跳数</button>
+              </div>
+            </div>
+
+            <!-- 积木点阵可视化 -->
+            <div class="inspector-section">
+              <div class="section-head">
+                <h3>🧱 积木点阵图</h3>
+                <span class="section-meta" id="inspArrayMeta">3 行 × 每行 7 个 = 21 个</span>
+              </div>
+              <div class="array-stage" id="inspArrayStage"></div>
+              <div class="skip-strip" id="inspSkipStrip"></div>
+            </div>
+
+            <!-- 连加与除法关联 -->
+            <div class="inspector-section two-col-mini">
+              <div class="mini-box">
+                <div class="mini-label">➕ 连加展开</div>
+                <div class="mini-val" id="inspAddition">7 + 7 + 7 = 21</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-label">➗ 除法小伙伴</div>
+                <div class="mini-val" id="inspDivision">21 ÷ 3 = 7<br/>21 ÷ 7 = 3</div>
+              </div>
+            </div>
+
+            <!-- 记忆小妙招 -->
+            <div class="inspector-section tip-box">
+              <div class="tip-title">💡 记忆小妙招</div>
+              <p id="inspTip"></p>
+            </div>
+
+            <div class="inspector-footer">
+              <button class="btn-accent full-width" id="inspPracticeRowBtn">
+                🎯 去练习「7的口诀」闯关
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 竖屏底部常驻迷你条：领读或收起抽屉时实时显示当前口诀，一键展开点阵图 -->
+        <div class="portrait-mini-bar" id="portraitMiniBar">
+          <div class="mini-bar-info" id="miniBarOpenArea" role="button" tabindex="0">
+            <span class="mini-bar-chant" id="miniBarChant">三七二十一</span>
+            <span class="mini-bar-eq" id="miniBarEq">3 × 7 = 21</span>
+          </div>
+          <div class="mini-bar-actions">
+            <button class="btn-secondary btn-sm" id="miniBarSpeakBtn" aria-label="朗读当前口诀">🔊 读一遍</button>
+            <button class="btn-primary btn-sm" id="miniBarExpandBtn">🧱 点阵讲解 ↑</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 闯关练习 ==================== -->
+      <section class="view-panel" id="view-practice" role="tabpanel" hidden>
+        <div class="practice-layout">
+          <!-- 配置区 -->
+          <div class="card practice-setup-card" id="practiceSetupCard">
+            <div class="setup-row">
+              <span class="setup-label">练习范围</span>
+              <div class="chip-group" id="practiceScopeGroup">
+                <button class="choice-chip active" data-scope="all">全部 9×9</button>
+                <button class="choice-chip" data-scope="weak">🔥 错题/易错专项</button>
+                <button class="choice-chip" data-scope="hard">🚀 进阶 6~9 段</button>
+                <button class="choice-chip" data-scope="rows">自选段数</button>
+              </div>
+            </div>
+
+            <div class="setup-row" id="practiceRowsPicker" hidden>
+              <span class="setup-label">选择段数</span>
+              <div class="row-multi-chips" id="practiceRowChips"></div>
+            </div>
+
+            <div class="setup-row">
+              <span class="setup-label">题型选择</span>
+              <div class="chip-group" id="practiceModeGroup">
+                <button class="choice-chip active" data-mode="mixed">🎲 综合混合</button>
+                <button class="choice-chip" data-mode="product">算式填得数</button>
+                <button class="choice-chip" data-mode="chant">补全口诀</button>
+                <button class="choice-chip" data-mode="factor">找因数 (?×b=c)</button>
+                <button class="choice-chip" data-mode="visual">看点阵猜算式</button>
+              </div>
+            </div>
+
+            <div class="setup-row">
+              <span class="setup-label">作答方式</span>
+              <div class="chip-group" id="practiceInputGroup">
+                <button class="choice-chip active" data-input="choice">点选卡片</button>
+                <button class="choice-chip" data-input="keypad">数字键盘输入</button>
+              </div>
+              <button class="btn-primary start-round-btn" id="startPracticeBtn">开始新一轮 (10题)</button>
+            </div>
+          </div>
+
+          <!-- 答题舞台 -->
+          <div class="card quiz-stage-card" id="practiceStage">
+            <div class="quiz-header">
+              <div class="quiz-progress-wrap">
+                <span class="quiz-counter" id="pCounter">第 1 / 10 题</span>
+                <div class="progress-track">
+                  <div class="progress-fill" id="pProgressBar" style="width: 10%"></div>
+                </div>
+              </div>
+              <div class="quiz-meta-pills">
+                <span class="type-pill" id="pTypePill">算式填得数</span>
+                <span class="streak-pill" id="pStreakPill">🔥 连对 0</span>
+              </div>
+            </div>
+
+            <div class="quiz-body" id="pQuizBody">
+              <div class="quiz-prompt-main" id="pPromptMain">3 × 7 = ?</div>
+              <div class="quiz-prompt-sub" id="pPromptSub">默念口诀，算出得数</div>
+
+              <!-- 可选：看点阵猜算式 or 提示点阵 -->
+              <div class="quiz-visual-box" id="pVisualBox" hidden></div>
+
+              <!-- 选项卡片 -->
+              <div class="quiz-choices-grid" id="pChoicesGrid"></div>
+
+              <!-- 数字键盘作答区 -->
+              <div class="quiz-keypad-wrap" id="pKeypadWrap" hidden>
+                <div class="keypad-display" id="pKeypadDisplay">?</div>
+                <div class="keypad-grid" id="pKeypadGrid">
+                  <button class="kp-btn" data-key="1">1</button>
+                  <button class="kp-btn" data-key="2">2</button>
+                  <button class="kp-btn" data-key="3">3</button>
+                  <button class="kp-btn" data-key="4">4</button>
+                  <button class="kp-btn" data-key="5">5</button>
+                  <button class="kp-btn" data-key="6">6</button>
+                  <button class="kp-btn" data-key="7">7</button>
+                  <button class="kp-btn" data-key="8">8</button>
+                  <button class="kp-btn" data-key="9">9</button>
+                  <button class="kp-btn kp-action" data-key="clear">清除</button>
+                  <button class="kp-btn" data-key="0">0</button>
+                  <button class="kp-btn kp-submit" data-key="enter">确认 ✓</button>
+                </div>
+              </div>
+
+              <!-- 反馈条 -->
+              <div class="quiz-feedback" id="pFeedback" hidden></div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="btn-ghost" id="pHintBtn">💡 给我一点提示</button>
+              <button class="btn-primary" id="pNextBtn" hidden>下一题 →</button>
+            </div>
+          </div>
+
+          <!-- 轮次总结 -->
+          <div class="card summary-card" id="practiceSummary" hidden>
+            <div class="summary-stars" id="pSummaryStars">⭐⭐⭐</div>
+            <h2 id="pSummaryTitle">本轮闯关完成！</h2>
+            <p class="summary-sub" id="pSummarySub"></p>
+            <div class="summary-kpis">
+              <div class="kpi-mini"><span id="pSumCorrect">10 / 10</span><label>答对题数</label></div>
+              <div class="kpi-mini"><span id="pSumAcc">100%</span><label>本轮正确率</label></div>
+              <div class="kpi-mini"><span id="pSumStreak">10</span><label>本轮最高连对</label></div>
+            </div>
+            <div class="summary-mistakes" id="pSummaryMistakes" hidden>
+              <h4>📌 本轮需要记住的口诀</h4>
+              <div class="mistake-list" id="pMistakeList"></div>
+            </div>
+            <div class="summary-actions">
+              <button class="btn-accent" id="pRetryMistakesBtn" hidden>🔁 立刻重练错题</button>
+              <button class="btn-primary" id="pNewRoundBtn">🎯 再来一轮</button>
+              <button class="btn-secondary" id="pBackTableBtn">📖 回到口诀表</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 极速挑战 ==================== -->
+      <section class="view-panel" id="view-sprint" role="tabpanel" hidden>
+        <div class="sprint-shell">
+          <!-- 开始前配置 -->
+          <div class="card sprint-lobby" id="sprintLobby">
+            <div class="lobby-badge">⚡ 限时心算大挑战</div>
+            <h2>看看你在规定时间内能答对多少题！</h2>
+            <p class="lobby-desc">连续答对会触发 <strong>×2 / ×3 连击加分</strong>，支持直接按键盘数字键快速作答。</p>
+
+            <div class="sprint-options">
+              <div class="opt-block">
+                <label>挑战时长</label>
+                <div class="chip-group" id="sprintDurationGroup">
+                  <button class="choice-chip" data-dur="30">30 秒热身</button>
+                  <button class="choice-chip active" data-dur="60">60 秒标准</button>
+                  <button class="choice-chip" data-dur="90">90 秒耐力</button>
+                </div>
+              </div>
+              <div class="opt-block">
+                <label>题目范围</label>
+                <div class="chip-group" id="sprintScopeGroup">
+                  <button class="choice-chip active" data-scope="all">全部 9×9</button>
+                  <button class="choice-chip" data-scope="hard">高难 6~9 段</button>
+                </div>
+              </div>
+              <div class="opt-block">
+                <label>作答方式</label>
+                <div class="chip-group" id="sprintInputGroup">
+                  <button class="choice-chip active" data-input="choice">四选一快答 (快捷键 1~4)</button>
+                  <button class="choice-chip" data-input="keypad">数字键盘直输</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="best-record-bar" id="sprintBestBar">
+              🏅 60 秒历史最高：<strong id="sprintBestVal">0 分</strong>
+            </div>
+
+            <button class="btn-primary btn-lg" id="startSprintBtn">⚡ 立即开始挑战</button>
+          </div>
+
+          <!-- 挑战进行中 -->
+          <div class="card sprint-play" id="sprintPlay" hidden>
+            <div class="sprint-hud">
+              <div class="hud-item">
+                <span class="hud-label">剩余时间</span>
+                <strong class="hud-val timer-val" id="sTimerVal">60.0s</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">得分</span>
+                <strong class="hud-val score-val" id="sScoreVal">0</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">连击加成</span>
+                <strong class="hud-val combo-val" id="sComboVal">×1</strong>
+              </div>
+              <button class="btn-ghost btn-sm" id="stopSprintBtn">结束</button>
+            </div>
+
+            <div class="sprint-timer-track">
+              <div class="sprint-timer-fill" id="sTimerBar"></div>
+            </div>
+
+            <div class="sprint-question-box">
+              <div class="sprint-eq" id="sQuestionEq">7 × 8 = ?</div>
+              <div class="sprint-flash" id="sFlashMsg"></div>
+            </div>
+
+            <div class="quiz-choices-grid sprint-choices" id="sChoicesGrid"></div>
+
+            <div class="quiz-keypad-wrap" id="sKeypadWrap" hidden>
+              <div class="keypad-display" id="sKeypadDisplay">?</div>
+              <div class="keypad-grid" id="sKeypadGrid">
+                <button class="kp-btn" data-key="1">1</button>
+                <button class="kp-btn" data-key="2">2</button>
+                <button class="kp-btn" data-key="3">3</button>
+                <button class="kp-btn" data-key="4">4</button>
+                <button class="kp-btn" data-key="5">5</button>
+                <button class="kp-btn" data-key="6">6</button>
+                <button class="kp-btn" data-key="7">7</button>
+                <button class="kp-btn" data-key="8">8</button>
+                <button class="kp-btn" data-key="9">9</button>
+                <button class="kp-btn kp-action" data-key="clear">清除</button>
+                <button class="kp-btn" data-key="0">0</button>
+                <button class="kp-btn kp-submit" data-key="enter">确认 ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 挑战结束战绩 -->
+          <div class="card summary-card" id="sprintResult" hidden>
+            <div class="new-record-tag" id="sNewRecordTag" hidden>🎉 刷新历史最高分！</div>
+            <div class="summary-stars">🏆</div>
+            <h2 id="sResultScore">0 分</h2>
+            <p class="summary-sub" id="sResultSub"></p>
+            <div class="summary-kpis">
+              <div class="kpi-mini"><span id="sResRight">0</span><label>答对题数</label></div>
+              <div class="kpi-mini"><span id="sResAcc">0%</span><label>正确率</label></div>
+              <div class="kpi-mini"><span id="sResCombo">0</span><label>最高连击</label></div>
+            </div>
+            <div class="summary-mistakes" id="sResultMistakes" hidden>
+              <h4>📌 刚才失手的小口诀</h4>
+              <div class="mistake-list" id="sMistakeList"></div>
+            </div>
+            <div class="summary-actions">
+              <button class="btn-primary" id="sAgainBtn">⚡ 再来一局</button>
+              <button class="btn-secondary" id="sLobbyBtn">切换设置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 成长星图 ==================== -->
+      <section class="view-panel" id="view-progress" role="tabpanel" hidden>
+        <div class="progress-layout">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-icon">🌟</div>
+              <div class="kpi-num" id="statMastered">0 / 45</div>
+              <div class="kpi-label">已完全掌握口诀</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon">📝</div>
+              <div class="kpi-num" id="statTotal">0</div>
+              <div class="kpi-label">累计练习题数</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon">🎯</div>
+              <div class="kpi-num" id="statAccuracy">0%</div>
+              <div class="kpi-label">综合正确率</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon">🔥</div>
+              <div class="kpi-num" id="statStreak">0</div>
+              <div class="kpi-label">历史最高连对</div>
+            </div>
+          </div>
+
+          <!-- 1~9段勋章墙 -->
+          <div class="card badges-card">
+            <div class="card-head">
+              <div>
+                <h3>🏅 1~9 段口诀勋章墙</h3>
+                <p>每句口诀连续答对 3 次且正确率 ≥ 80% 即可点亮掌握星！</p>
+              </div>
+            </div>
+            <div class="badges-grid" id="badgesGrid"></div>
+          </div>
+
+          <!-- 薄弱口诀与错题本 -->
+          <div class="card weak-card">
+            <div class="card-head">
+              <div>
+                <h3>📌 薄弱口诀巩固清单</h3>
+                <p id="weakSubtitle">系统会自动记录做错的口诀，方便随时集中攻克。</p>
+              </div>
+              <button class="btn-accent" id="practiceWeakBtn">🎯 专攻这批口诀</button>
+            </div>
+            <div class="weak-grid" id="weakGrid"></div>
+          </div>
+
+          <!-- 数据重置 -->
+          <div class="reset-bar">
+            <span class="reset-note">学习进度自动保存在当前浏览器本地。</span>
+            <div class="reset-controls">
+              <button class="btn-ghost btn-sm" id="resetInitBtn">重置学习记录</button>
+              <span id="resetConfirmWrap" hidden>
+                确定清空所有进度吗？
+                <button class="btn-danger btn-sm" id="resetConfirmBtn">确定清空</button>
+                <button class="btn-ghost btn-sm" id="resetCancelBtn">取消</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 礼花粒子层 -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="audio/manifest.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
